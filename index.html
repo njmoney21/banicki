@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BANICKI — Garten- und Landschaftsbau</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:    #0a0f0a;
+      --bg-2:  #0f1610;
+      --text:  rgba(255,255,255,0.88);
+      --muted: rgba(255,255,255,0.45);
+      --rule:  rgba(255,255,255,0.1);
+      --accent:#a3b899;
+      --pad-x: clamp(24px, 6vw, 96px);
+      --max-w: 1200px;
+      --nav-h: 64px;
+    }
+
+    html, body {
+      width: 100%;
+      background: var(--bg);
+      font-family: 'Poppins', system-ui, sans-serif;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── VIEWS ─────────────────────────────────── */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ── NAVBAR ────────────────────────────────── */
+    .site-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(10, 15, 10, 0.8);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 var(--pad-x);
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo img {
+      height: 34px;
+      display: block;
+      filter: brightness(0) invert(1);
+      opacity: 0.85;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 36px;
+    }
+
+    .nav-links a {
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active { color: #fff; }
+
+    @media (max-width: 560px) {
+      .nav-links { gap: 20px; }
+      .nav-links a { font-size: 0.6rem; letter-spacing: 0.1em; }
+      .nav-logo img { height: 26px; }
+    }
+
+    /* ── HERO ──────────────────────────────────── */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: transform;
+      filter: contrast(1.08) saturate(1.1);
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to right,
+        rgba(0,0,0,0.72) 0%,
+        rgba(0,0,0,0.35) 55%,
+        rgba(0,0,0,0.05) 100%
+      );
+      pointer-events: none;
+    }
+
+    .hero-text {
+      position: absolute;
+      top: 50%;
+      left: clamp(32px, 6vw, 80px);
+      transform: translateY(-50%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .brand-name {
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.12em;
+      line-height: 1;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+    }
+
+    .hero-rule {
+      width: 40px;
+      height: 2px;
+      background: rgba(255,255,255,0.35);
+      margin: 14px 0;
+    }
+
+    .hero-subtitle {
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.82);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.7);
+    }
+
+    .hero-tagline {
+      font-size: 0.95rem;
+      font-style: italic;
+      color: rgba(255,255,255,0.7);
+      font-family: Georgia, serif;
+      margin-top: 14px;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.7);
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      pointer-events: none;
+      z-index: 1;
+      animation: hintFloat 2s ease-in-out infinite;
+    }
+
+    @keyframes hintFloat {
+      0%, 100% { opacity: 0.4; transform: translateX(-50%) translateY(0); }
+      50%       { opacity: 0.7; transform: translateX(-50%) translateY(-4px); }
+    }
+
+    /* ── SHARED SECTION STYLES ─────────────────── */
+    .site-section {
+      padding: clamp(64px, 8vw, 120px) var(--pad-x);
+      border-top: 1px solid var(--rule);
+    }
+
+    .container { max-width: var(--max-w); margin: 0 auto; }
+
+    .label {
+      font-size: 0.6rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    h2.section-title {
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 300;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      margin-bottom: 28px;
+    }
+
+    /* ── ABOUT ─────────────────────────────────── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 56px;
+    }
+
+    @media (min-width: 768px) {
+      .about-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 80px;
+        align-items: start;
+      }
+    }
+
+    .about-body {
+      font-size: 0.95rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 40px;
+      margin-top: 40px;
+      flex-wrap: wrap;
+    }
+
+    .stat { display: flex; flex-direction: column; gap: 4px; }
+
+    .stat-num {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── ACCORDION ─────────────────────────────── */
+    .accordion-title {
+      font-size: clamp(1.1rem, 2vw, 1.4rem);
+      font-weight: 300;
+      margin-bottom: 28px;
+      color: var(--muted);
+    }
+
+    .accordion { border-top: 1px solid var(--rule); }
+    .accordion-item { border-bottom: 1px solid var(--rule); }
+
+    .accordion-btn {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      text-align: left;
+      transition: color 0.2s;
+    }
+
+    .accordion-btn:hover { color: #fff; }
+
+    .accordion-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .accordion-icon::before,
+    .accordion-icon::after {
+      content: '';
+      position: absolute;
+      background: currentColor;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .accordion-icon::before { width: 18px; height: 1px; top: 50%; left: 0; transform: translateY(-50%); }
+    .accordion-icon::after  { width: 1px; height: 18px; left: 50%; top: 0; transform: translateX(-50%); }
+
+    .accordion-btn[aria-expanded="true"] .accordion-icon::after {
+      transform: translateX(-50%) rotate(90deg);
+      opacity: 0;
+    }
+
+    .accordion-body { display: none; padding-bottom: 24px; }
+    .accordion-body.open { display: block; }
+
+    .accordion-body p {
+      font-size: 0.85rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: rgba(255,255,255,0.6);
+      max-width: 560px;
+    }
+
+    /* ── CONTACT ───────────────────────────────── */
+    .section-contact { background: var(--bg-2); text-align: center; }
+    .contact-inner { max-width: 680px; margin: 0 auto; }
+
+    .contact-inner p {
+      font-size: 1rem;
+      font-weight: 300;
+      color: var(--muted);
+      margin-bottom: 40px;
+      line-height: 1.7;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 40px;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 40px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-family: inherit;
+      font-weight: 500;
+      transition: background 0.25s, border-color 0.25s;
+    }
+
+    .btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.5); }
+
+    .btn-phone {
+      display: inline-block;
+      margin-top: 16px;
+      margin-left: 12px;
+      padding: 14px 40px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 40px;
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      font-family: inherit;
+      transition: background 0.25s;
+    }
+
+    .btn-phone:hover { background: rgba(255,255,255,0.1); }
+
+    /* ── FOOTER ────────────────────────────────── */
+    .site-footer {
+      padding: clamp(48px, 6vw, 80px) var(--pad-x) 40px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .footer-grid {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    @media (min-width: 600px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr 1fr; } }
+
+    .footer-col h4 {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .footer-col p,
+    .footer-col a {
+      font-size: 0.85rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.9;
+      text-decoration: none;
+      display: block;
+    }
+
+    .footer-col a:hover { color: #fff; }
+
+    .footer-bottom {
+      max-width: var(--max-w);
+      margin: 48px auto 0;
+      padding-top: 24px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-bottom span,
+    .footer-bottom a {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+    }
+
+    .footer-bottom a:hover { color: rgba(255,255,255,0.7); }
+
+    /* ── GALLERY VIEW ──────────────────────────── */
+    .gallery-page {
+      padding-top: var(--nav-h);
+      min-height: 100vh;
+    }
+
+    .gallery-header {
+      padding: clamp(48px, 6vw, 80px) var(--pad-x) 40px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .gallery-header-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+    }
+
+    h1.gallery-title {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 300;
+      letter-spacing: 0.02em;
+      margin-top: 8px;
+    }
+
+    .gallery-grid {
+      padding: 24px var(--pad-x) clamp(64px, 8vw, 120px);
+      max-width: calc(var(--max-w) + 2 * var(--pad-x));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 768px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .gallery-grid { grid-template-columns: 1fr; } }
+
+    .gallery-item {
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border-radius: 4px;
+      background: var(--bg-2);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+
+    .gallery-item:hover img { transform: scale(1.05); }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/80956ae6-29ff-496a-bccd-878db36a068f/Logo_GALAFilip_hor_300ppi.png" alt="Banicki Galabau">
+      </a>
+      <ul class="nav-links">
+        <li><a href="#" data-view="main">Home</a></li>
+        <li><a href="#about" data-view="main">Über uns</a></li>
+        <li><a href="#galerie" data-view="galerie">Galerie</a></li>
+        <li><a href="#contact" data-view="main">Kontakt</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- VIEW: MAIN                                 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div id="view-main" class="view active">
+
+    <section class="hero">
+      <video class="hero-video" src="video.mp4" autoplay muted loop playsinline></video>
+      <div class="hero-text">
+        <div class="brand-name">BANICKI</div>
+        <div class="hero-rule"></div>
+        <div class="hero-subtitle">Garten- und Landschaftsbau</div>
+        <div class="hero-tagline">Mache deinen Garten besonders.</div>
+      </div>
+    </section>
+
+    <section class="site-section" id="about">
+      <div class="container">
+        <div class="about-grid">
+          <div>
+            <p class="label">Über uns</p>
+            <h2 class="section-title">Herzlich Willkommen</h2>
+            <p class="about-body">Wir sind ein professionelles Unternehmen seit 1991, das sich auf die Gestaltung, Pflege und Umgestaltung von Gärten und Landschaften spezialisiert hat. Wir bieten eine breite Palette an Dienstleistungen, von der Planung und Beratung bis hin zur Umsetzung Ihrer individuellen Wünsche.</p>
+            <p class="about-body" style="margin-top:16px;">Wir freuen uns darauf, Ihnen bei der Verwirklichung Ihres Traumgartens zu helfen!</p>
+            <div class="stat-row">
+              <div class="stat">
+                <span class="stat-num">30+</span>
+                <span class="stat-label">Jahre Erfahrung</span>
+              </div>
+              <div class="stat">
+                <span class="stat-num">1991</span>
+                <span class="stat-label">Gegründet</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <p class="accordion-title">Unsere Leistungen</p>
+            <div class="accordion" id="accordion">
+              <div class="accordion-item">
+                <button class="accordion-btn" aria-expanded="false">
+                  Landschaftsbau
+                  <span class="accordion-icon"></span>
+                </button>
+                <div class="accordion-body">
+                  <p>Landschaftsbau umfasst die Gestaltung und Pflege von Außenanlagen wie Gärten, Parks, Plätzen und Straßen. Das Ziel ist es, eine ästhetische und funktionale Umgebung zu schaffen, die den Bedürfnissen und Wünschen der Nutzer entspricht. Landschaftsbau beinhaltet die Planung von Pflanzen, Bäumen, Gehwegen, Wegen und Beleuchtung, um eine harmonische und attraktive Landschaft zu schaffen.</p>
+                </div>
+              </div>
+              <div class="accordion-item">
+                <button class="accordion-btn" aria-expanded="false">
+                  Wegebau
+                  <span class="accordion-icon"></span>
+                </button>
+                <div class="accordion-body">
+                  <p>Wegebau umfasst die Planung, Gestaltung und Errichtung von Wegen, Pfaden und Straßen. Dabei werden unterschiedliche Materialien wie Asphalt, Betonpflaster, Natursteinpflaster oder Kies verwendet, um je nach Anforderung eine sichere und bequeme Verbindung zwischen verschiedenen Orten zu schaffen. Ein gut gestalteter Weg kann nicht nur praktischen Nutzen haben, sondern auch ein wichtiger gestalterischer Bestandteil einer Landschaft sein.</p>
+                </div>
+              </div>
+              <div class="accordion-item">
+                <button class="accordion-btn" aria-expanded="false">
+                  Pflege- und Pflanzarbeiten
+                  <span class="accordion-icon"></span>
+                </button>
+                <div class="accordion-body">
+                  <p>Pflege- und Pflanzarbeiten umfassen alle Maßnahmen, die zur Erhaltung und Verschönerung von Grünanlagen und Gärten notwendig sind. Dazu gehören das Mähen von Rasenflächen, das Beschneiden von Sträuchern und Bäumen sowie das Jäten von Unkraut. Zusätzlich können neue Pflanzen und Blumen gesetzt werden, um den Garten zu verschönern und eine bunte Vielfalt zu schaffen.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="site-section section-contact" id="contact">
+      <div class="contact-inner">
+        <p class="label" style="display:inline-block">Kontakt</p>
+        <h2 class="section-title">Kontaktiere uns!</h2>
+        <p>Haben Sie Fragen oder möchten Sie ein Projekt besprechen? Wir freuen uns auf Ihre Nachricht.</p>
+        <a href="mailto:post@galabau-banicki.de" class="btn" id="email-btn">E-Mail schreiben</a>
+        <a href="tel:+491709890833" class="btn-phone">0170 989 0833</a>
+        <div id="email-toast" style="display:none;margin-top:16px;font-size:0.75rem;letter-spacing:0.1em;color:var(--accent);">
+          post@galabau-banicki.de kopiert!
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Adresse</h4>
+          <p>Filip Banicki (B.Eng.)</p>
+          <p>Andreas-Lochner-Str. 6</p>
+          <p>84048 Mainburg</p>
+          <p>Deutschland</p>
+          <a href="mailto:post@galabau-banicki.de" style="margin-top:12px">post@galabau-banicki.de</a>
+          <a href="tel:+491709890833">0170 989 0833</a>
+        </div>
+        <div class="footer-col">
+          <h4>Social Media</h4>
+          <a href="https://www.instagram.com/galabau_banicki/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://www.facebook.com/profile.php?id=100091884608219" target="_blank" rel="noopener">Facebook</a>
+        </div>
+        <div class="footer-col">
+          <h4>Navigation</h4>
+          <a href="#" data-view="main">Home</a>
+          <a href="#about" data-view="main">Über uns</a>
+          <a href="#galerie" data-view="galerie">Galerie</a>
+          <a href="#contact" data-view="main">Kontakt</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 Banicki — Garten- und Landschaftsbau</span>
+        <a href="#">Impressum</a>
+      </div>
+    </footer>
+
+  </div><!-- /view-main -->
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- VIEW: GALERIE                              -->
+  <!-- ══════════════════════════════════════════ -->
+  <div id="view-galerie" class="view">
+
+    <div class="gallery-page">
+      <div class="gallery-header">
+        <div class="gallery-header-inner">
+          <p class="label">Projekte</p>
+          <h1 class="gallery-title">Galerie</h1>
+        </div>
+      </div>
+
+      <div class="gallery-grid">
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/4ef58e5b-71d0-4777-b0bc-fdff26cb196c/tempImageboEc2q.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/e2f0dde0-a55c-47df-93d4-fc4e62510b5d/tempImage0nkjhB.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/0ea6553d-04b0-43af-aa0d-81be97b1dc5a/IMG_3653.jpeg?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/f6be0b0a-b55d-4bcb-a87d-9131268feaa8/IMG_3660.jpeg?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/77a6a679-a15b-423e-b8b5-02793923ab2e/IMG_1728.jpeg?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/d5d346e0-10e0-4970-b80d-e4018871cd08/IMG_0165.jpeg?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/4b47ec61-28be-4a50-8551-f7ac1b0ded8a/415197c9-6c1f-4918-a2c9-12179a244253.jpg?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/643da997-a9bf-451d-a3d7-066567277120/tempImageg9V6HX.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/38749cce-f923-4e17-ad57-991df65e7b33/tempImagevDJhyX.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/1c81cbdb-83a2-4352-8ca7-69d1c0ed0abd/tempImageQV3laq.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/a46d618d-5941-4f05-9bde-02bdb7d8d172/tempImage8X4rdC.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/6266d590-d9e0-491f-a2c5-b721e95d172a/tempImageZs6qpq.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/14f947c6-db44-4b2c-bdfd-b01d0cace7ae/tempImageeI8LO0.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/44ad5158-4efd-4132-993e-73952f5eb11a/tempImageDNUqG8.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/63f78397-7b2d-4a75-8989-6d4c576c97de/tempImagegGwOLj.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/5caae478-4fd7-4dd1-9118-9ddf9eef512d/tempImageydcfTe.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/d62c0b77-0c86-497f-a524-64e8dc025bca/tempImageTcdetR.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/24e29636-d6c3-4917-822f-5541392f198f/tempImage4zPkM0.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/c57d312c-6658-4227-be9a-05384d710a96/tempImageAekmh1.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/e2b2c3b6-a4ad-421c-8655-0a72ec5b5622/tempImagewiw3ZC.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/4158889f-8a5f-432d-8bdc-6462a0396140/tempImage3GVsiR.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/a761cdd7-5309-4889-bd43-8bb2c89920c0/tempImageuOUeM3.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/12850841-877b-4249-b43e-d6aae6397e58/tempImageFSnYi2.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/3ac639b7-445b-458d-894c-f56106040fa1/tempImageDh9sDk.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/a7acb106-1091-4fef-809a-4bc0e6023534/tempImageCvZ0k5.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/920a6b2a-191e-4176-8b16-35a3f567f6f2/tempImageWZFF7n.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/2159728b-d994-495a-b881-279246029de2/tempImagecgirO7.png?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/a295c597-f85e-4880-b637-465ecef10405/IMG_4619.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/678ee61e-f2b3-45ac-8f91-fd3e63e92da6/IMG_4641.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/1feb9b97-4ffe-4380-8d3e-ea0877062da3/IMG_4533.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/97a61578-35ce-4fa5-b29f-d0aa141e26f3/IMG_4537.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/a3d49996-19ec-4bb5-ab87-0721a0b43867/IMG_4541.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/47624517-9fa7-46e6-954c-f0ba48b22d05/6d344e8f-0838-459b-bc0c-4cd30d0f5fa2.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/a8ee77d8-7a70-49dd-9794-d5dc0494f07f/IMG_4680.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/80423fc9-587c-4663-95db-93b46684f3ac/IMG_4681.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/573f3ba2-8279-4035-803a-fb3d9a4d965b/IMG_4683.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/16423ce3-d040-4f9e-a13c-cb20e0fe8c08/IMG_4690.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/b3608f52-1f8f-4277-a929-047d0e8d2868/IMG_4691.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/91d72023-ceef-41d8-ae41-cb8e7d90114c/IMG_4692.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/dc88be92-6f90-4d00-992d-1a049b94258f/IMG_4693.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/02a4e0e2-2819-4b2e-9af5-d4ab7c6dedb8/IMG_4697.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/09a92cb7-07ff-4501-9dad-773982c374a2/IMG_4700.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/1521c326-e86d-4027-ad99-887c2ca063f6/IMG_4711.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/4efa8a96-8f5b-4f90-8318-70a8c8e9e168/IMG_4712.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/0d661ce6-3284-4b46-8bf3-c66383fe9fb0/IMG_4713.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/5952908e-3663-4b30-a40d-dcf3e53de21f/IMG_4714.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/a02677ac-fbf3-4c45-bd90-a3e04b99c35c/IMG_4715.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/33a0736d-9f11-4f08-9965-c238379fffe2/IMG_4716.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/7ab09f5e-f708-4082-8230-c498e56cef7e/IMG_4717.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/dd19c678-b77e-4187-a82f-b98f19cbce87/IMG_4718.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/54b18639-cf31-4b68-84ca-ccefe981e3ce/IMG_4722.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/201e2a98-c864-4de1-ad12-eb17f1205a44/IMG_4737.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/d7d194a4-05a8-4114-a5eb-1f981db768c2/IMG_4738.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/b8a9e1a3-b92b-4673-8e4c-dac1215a7cf1/IMG_4740.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/291db548-1bd1-4e0d-9b92-382a36cb13e9/IMG_4957.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/eae9cd8e-3d1e-4d28-add7-b71087780e5f/IMG_4964.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/74c44b1d-4704-4da1-bc2f-f979d149a25f/IMG_6120.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/6d16ff08-bac0-4741-a1b9-d9fe7d69fce9/IMG_6125.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/ae5325ad-2c23-43f1-b7b8-8a7cf424c932/IMG_6438.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/6f7cdf2b-ca6a-4400-bd91-f617199eff45/IMG_6440.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/681ea0b0-1f38-4ffe-82a3-7611d0326436/IMG_6443.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+        <div class="gallery-item"><img src="https://images.squarespace-cdn.com/content/v1/643317aec8993f109f1d5b1c/a26bd87c-218c-4c27-a037-709711ae50e9/IMG_6444.JPG?format=750w" alt="Gartenprojekt" loading="lazy"></div>
+      </div>
+    </div>
+
+  </div><!-- /view-galerie -->
+
+  <script>
+    // ── Hash router ────────────────────────────
+    function route() {
+      const hash = window.location.hash;
+      const isGallery = hash === '#galerie';
+
+      document.getElementById('view-main').classList.toggle('active', !isGallery);
+      document.getElementById('view-galerie').classList.toggle('active', isGallery);
+
+      // Mark active nav link
+      document.querySelectorAll('.nav-links a').forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === (isGallery ? '#galerie' : '#'));
+      });
+
+      window.scrollTo(0, 0);
+
+      // Scroll to anchor within main view
+      if (!isGallery && hash && hash !== '#') {
+        requestAnimationFrame(() => {
+          const target = document.querySelector(hash);
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+    }
+
+    window.addEventListener('hashchange', route);
+    route();
+
+    // ── Email button — try mailto, fallback to clipboard ──
+    document.getElementById('email-btn').addEventListener('click', function(e) {
+      const email = 'post@galabau-banicki.de';
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(email).then(() => {
+          const toast = document.getElementById('email-toast');
+          toast.style.display = 'block';
+          clearTimeout(toast._t);
+          toast._t = setTimeout(() => toast.style.display = 'none', 3000);
+        });
+      }
+      // still let the mailto: href fire — if a mail client exists it opens
+    });
+
+    // ── Accordion ─────────────────────────────
+    document.getElementById('accordion').addEventListener('click', function (e) {
+      const btn = e.target.closest('.accordion-btn');
+      if (!btn) return;
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', !expanded);
+      btn.nextElementSibling.classList.toggle('open', !expanded);
+    });
+  </script>
+</body>
+</html>
